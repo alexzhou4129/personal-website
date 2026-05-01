@@ -1,0 +1,49 @@
+# Netlify configuration
+
+[build]
+  publish = "."   # root of the repo is the site root
+
+# ── Pretty URLs ─────────────────────────────────────────────────────────────
+# Lets /game resolve to /game.html without the extension in the address bar.
+# Remove if you prefer explicit .html URLs.
+[build.processing]
+  skip_processing = false
+
+[[redirects]]
+  from  = "/game"
+  to    = "/game.html"
+  status = 200
+
+# ── Security headers (all pages) ────────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options   = "nosniff"
+    X-Frame-Options          = "SAMEORIGIN"
+    Referrer-Policy          = "no-referrer"
+    Permissions-Policy       = "geolocation=(), camera=(), microphone=()"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains"
+
+# ── CSP for the game page ────────────────────────────────────────────────────
+# After you add your Supabase project, replace *.supabase.co with your exact
+# project URL (e.g. xyzxyzxyz.supabase.co) for a tighter policy.
+[[headers]]
+  for = "/game.html"
+  [headers.values]
+    Content-Security-Policy = """
+      default-src 'none';
+      script-src  'self' 'unsafe-eval'
+                  https://unpkg.com
+                  https://d3js.org
+                  https://cdn.jsdelivr.net;
+      style-src   'self' 'unsafe-inline'
+                  https://fonts.googleapis.com;
+      font-src    https://fonts.gstatic.com;
+      connect-src 'self'
+                  https://cdn.jsdelivr.net
+                  https://*.supabase.co;
+      img-src     'self' data:;
+      base-uri    'none';
+      frame-ancestors 'self';
+      object-src  'none';
+    """
